@@ -54,8 +54,7 @@ fn main() {
         io::stdin()
             .read_line(&mut input)
             .expect("Failed to read the line!");
-        input = input.to_lowercase();
-        input = input.trim().to_string();
+        input = input.to_lowercase().trim().to_string();
 
         if input == "quit" {
             if wins + loses == 0 {
