@@ -70,7 +70,7 @@ fn main() {
 
         let computer = options[rng.random_range(0..3)];
 
-        println!("You: {}\nComputer: {}\n", &input, &computer);
+        println!("     You: {}\nComputer: {}\n", &input, &computer);
 
         let results = process_game(&input, &computer);
 
