@@ -1,0 +1,61 @@
+name: Release
+
+# Builds release binaries and publishes them to the GitHub "Releases" tab
+# whenever you push a tag like v0.1.0.
+on:
+  push:
+    tags:
+      - "v*"
+  # Lets you run the build manually from the Actions tab without tagging.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.asset_name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset_name: playRPC-linux-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset_name: playRPC-windows-x86_64.exe
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build release
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Stage binary
+        shell: bash
+        run: |
+          SRC="target/${{ matrix.target }}/release/playRPC"
+          if [ -f "${SRC}.exe" ]; then SRC="${SRC}.exe"; fi
+          cp "$SRC" "${{ matrix.asset_name }}"
+          ls -la "${{ matrix.asset_name }}"
+
+      - name: Upload to release
+        # Only publish on a version tag; manual runs just build the binaries.
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.asset_name }}
+          # Set to true if you'd rather review the release before it goes public.
+          draft: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
